@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I gave AI my to-do list — here's what happened | What AI Did Next</title>
+  <meta name="description" content="Can AI turn a chaotic weekly to-do list into a realistic plan in two minutes? I tested it with Gemini, ran two prompts, and scored the results honestly. Here's what happened." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --blue:   #38b6ff;
+      --navy:   #0a1628;
+      --white:  #f4f8fc;
+      --elec:   #0090ea;
+      --green:  #00c896;
+      --grey:   #6b7a8d;
+      --border: #dde6f0;
+      --card:   #ffffff;
+      --text:   #0a1628;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--white);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── NAV ── */
+    .nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(244,248,252,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo {
+      font-family: 'Anton', sans-serif;
+      font-size: 17px; letter-spacing: 0.6px;
+      color: var(--navy); text-transform: uppercase;
+    }
+    .nav-logo span { color: var(--blue); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { font-size: 13.5px; font-weight: 500; color: var(--grey); transition: color 0.2s; }
+    .nav-links a:hover { color: var(--navy); }
+    .nav-cta {
+      background: var(--elec); color: #fff; border: none;
+      border-radius: 8px; padding: 9px 20px;
+      font-size: 13px; font-weight: 600; font-family: 'Inter', sans-serif;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .nav-cta:hover { background: #007acc; }
+
+    /* ── ARTICLE HERO ── */
+    .article-hero {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 3.5rem 2rem 3rem;
+      text-align: center;
+    }
+    .article-hero-inner { max-width: 760px; margin: 0 auto; }
+
+    .breadcrumb {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; font-size: 12px; color: var(--grey);
+      margin-bottom: 1.5rem;
+    }
+    .breadcrumb a { color: var(--elec); }
+    .breadcrumb span { color: var(--border); }
+
+    .article-tag {
+      display: inline-block;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 20px;
+      background: rgba(56,182,255,0.12); color: var(--blue);
+      margin-bottom: 1.2rem;
+    }
+
+    .article-title {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(1.9rem, 5vw, 3rem);
+      line-height: 1.08;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin-bottom: 1.2rem;
+    }
+    .article-title .accent { color: var(--blue); }
+
+    .article-standfirst {
+      font-size: 1.1rem;
+      color: var(--grey);
+      line-height: 1.7;
+      max-width: 600px;
+      margin: 0 auto 2rem;
+    }
+
+    .article-meta-bar {
+      display: flex; align-items: center; justify-content: center;
+      gap: 1rem; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--grey);
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--border); }
+
+    /* ── VIDEO EMBED ── */
+    .video-section {
+      background: var(--navy);
+      padding: 3rem 2rem;
+    }
+    .video-wrap { max-width: 860px; margin: 0 auto; }
+    .video-label {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--blue); margin-bottom: 1rem; text-align: center;
+    }
+    .video-frame {
+      position: relative; width: 100%; padding-top: 56.25%;
+      border-radius: 12px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .video-frame iframe {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; border: none;
+    }
+
+    /* ── ARTICLE BODY ── */
+    .article-body {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 3.5rem 2rem 4rem;
+    }
+
+    .article-body h2 {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.5rem;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin: 2.5rem 0 1rem;
+      letter-spacing: 0.3px;
+    }
+
+    .article-body p {
+      font-size: 16px;
+      line-height: 1.8;
+      color: #2d3748;
+      margin-bottom: 1.4rem;
+    }
+
+    .article-body strong { color: var(--navy); font-weight: 600; }
+
+    /* Callout box */
+    .callout {
+      background: rgba(56,182,255,0.07);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 10px 10px 0;
+      padding: 1.2rem 1.5rem;
+      margin: 2rem 0;
+    }
+    .callout p { margin-bottom: 0; font-size: 15px; color: var(--navy); }
+    .callout-label {
+      font-size: 10.5px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--blue); margin-bottom: 0.5rem;
+    }
+
+    /* Prompt box */
+    .prompt-box {
+      background: var(--navy);
+      border-radius: 12px;
+      padding: 1.8rem;
+      margin: 2rem 0;
+    }
+    .prompt-box-label {
+      font-size: 10.5px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--blue); margin-bottom: 1rem;
+    }
+    .prompt-box pre {
+      font-family: 'Inter', monospace;
+      font-size: 13.5px;
+      color: rgba(244,248,252,0.85);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Scorecard */
+    .scorecard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin: 2.5rem 0;
+    }
+    .scorecard-header {
+      background: var(--navy);
+      padding: 1.2rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .scorecard-header h3 {
+      font-family: 'Anton', sans-serif;
+      font-size: 1rem; text-transform: uppercase;
+      color: var(--white); letter-spacing: 0.5px;
+    }
+    .scorecard-total {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.3rem; color: var(--blue);
+    }
+    .scorecard-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .scorecard-row:last-child { border-bottom: none; }
+    .score-label { font-size: 14px; font-weight: 500; color: var(--navy); }
+    .score-note { font-size: 12.5px; color: var(--grey); margin-top: 2px; }
+    .score-value {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.4rem; color: var(--navy);
+      white-space: nowrap;
+    }
+    .score-value span { color: var(--grey); font-size: 0.9rem; }
+    .score-dots {
+      display: flex; gap: 4px; margin-top: 4px; justify-content: flex-end;
+    }
+    .score-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--border);
+    }
+    .score-dot.filled { background: var(--blue); }
+    .score-dot.filled-green { background: var(--green); }
+
+    /* Takeaway box */
+    .takeaway {
+      background: linear-gradient(135deg, var(--navy), #1a3560);
+      border-radius: 14px;
+      padding: 2rem;
+      margin: 2.5rem 0;
+      position: relative; overflow: hidden;
+    }
+    .takeaway::before {
+      content: '';
+      position: absolute; top: -30px; right: -30px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: rgba(56,182,255,0.08);
+    }
+    .takeaway-label {
+      font-size: 10.5px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--blue); margin-bottom: 0.8rem;
+    }
+    .takeaway h3 {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.15rem; text-transform: uppercase;
+      color: var(--white); margin-bottom: 0.8rem;
+    }
+    .takeaway p {
+      font-size: 14.5px;
+      color: rgba(244,248,252,0.7);
+      line-height: 1.7; margin-bottom: 0;
+    }
+
+    /* Article footer nav */
+    .article-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 2rem 0;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .article-nav a {
+      font-size: 13.5px; font-weight: 600;
+      color: var(--elec);
+      display: flex; align-items: center; gap: 6px;
+      transition: gap 0.2s;
+    }
+    .article-nav a:hover { gap: 10px; }
+    .back-link::before { content: '←'; }
+    .next-link::after { content: '→'; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--navy);
+      color: rgba(244,248,252,0.5);
+      padding: 3rem 2rem 2rem;
+    }
+    .footer-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1.5rem;
+    }
+    .footer-logo {
+      font-family: 'Anton', sans-serif;
+      font-size: 16px; color: var(--white); text-transform: uppercase;
+    }
+    .footer-logo span { color: var(--blue); }
+    .footer-tagline { font-size: 12px; color: rgba(244,248,252,0.4); margin-top: 4px; }
+    .footer-links { display: flex; gap: 1.5rem; list-style: none; flex-wrap: wrap; }
+    .footer-links a { font-size: 13px; color: rgba(244,248,252,0.45); transition: color 0.2s; }
+    .footer-links a:hover { color: var(--blue); }
+    .footer-copy {
+      width: 100%;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      margin-top: 2rem; padding-top: 1.5rem;
+      font-size: 12px; text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .scorecard-row { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .article-hero-inner > * {
+      animation: fadeUp 0.5s ease both;
+    }
+    .article-hero-inner > *:nth-child(1) { animation-delay: 0.05s; }
+    .article-hero-inner > *:nth-child(2) { animation-delay: 0.12s; }
+    .article-hero-inner > *:nth-child(3) { animation-delay: 0.2s; }
+    .article-hero-inner > *:nth-child(4) { animation-delay: 0.28s; }
+    .article-hero-inner > *:nth-child(5) { animation-delay: 0.36s; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">WHAT <span>AI</span> DID NEXT</a>
+    <ul class="nav-links">
+      <li><a href="index.html#articles">Articles</a></li>
+      <li><a href="index.html#lab">The Lab</a></li>
+      <li><a href="index.html#videos">Videos</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <button class="nav-cta">Stay Updated</button>
+  </nav>
+
+  <!-- ARTICLE HERO -->
+  <header class="article-hero">
+    <div class="article-hero-inner">
+      <div class="breadcrumb">
+        <a href="index.html">Home</a>
+        <span>/</span>
+        <a href="index.html#articles">Articles</a>
+        <span>/</span>
+        Article 1
+      </div>
+      <span class="article-tag">Experiment · Episode 1</span>
+      <h1 class="article-title">I gave AI my to-do list.<br>Here's what <span class="accent">happened.</span></h1>
+      <p class="article-standfirst">
+        Every Sunday night I sit down and try to make sense of the week ahead. Tasks everywhere — work, kids, errands, the dog. It usually takes a while. So I handed the whole mess to AI and asked it to sort it out. Two prompts, one honest scorecard.
+      </p>
+      <div class="article-meta-bar">
+        <span>April 2026</span>
+        <span class="meta-dot"></span>
+        <span>7 min read</span>
+        <span class="meta-dot"></span>
+        <span>Experiment 1 of the WAIDN series</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIDEO -->
+  <div class="video-section">
+    <div class="video-wrap">
+      <div class="video-label">Watch the experiment</div>
+      <div class="video-frame">
+        <iframe
+          src="https://www.youtube.com/embed/3nA5bONLIlI"
+          title="What AI Did Next — Episode 1: I gave AI my to do list"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARTICLE BODY -->
+  <article class="article-body">
+
+    <h2>The problem with to-do lists</h2>
+
+    <p>Most of us have got one. Maybe it's on your phone, maybe it's a notepad on the kitchen side, maybe it's the back of an envelope sitting next to where you watch TV. It grows through the week — things added as you go, reminders from the kids, work stuff, house jobs — until Sunday night when you sit down and try to make sense of it.</p>
+
+    <p>The problem isn't having things to do. The problem is that an unstructured list creates anxiety without direction. You know you've got things that need doing. But what's first? What's urgent? What can wait until Thursday? That mental effort — sorting the chaos into something you'd actually follow — is what takes the time.</p>
+
+    <p>So the question for this first WAIDN experiment was simple: <strong>can AI do in two minutes what I normally spend half a Sunday evening doing?</strong></p>
+
+    <h2>The first prompt — keeping it simple</h2>
+
+    <p>The starting point was deliberately basic. No instructions, no context. Just the list and a simple ask.</p>
+
+    <div class="prompt-box">
+      <div class="prompt-box-label">Prompt 1 — The basic version</div>
+      <pre>"Organise this to-do list for me"
+[list pasted in]</pre>
+    </div>
+
+    <p>The result? Not bad, actually. Gemini broke it down into a rough weekly flow, flagged some priorities, and spotted a few things that needed doing before others. It even offered to draft a message for the family group chat — a nice touch that I hadn't asked for.</p>
+
+    <p>But there were problems. It told me to do the grocery run on Monday morning. I'm at work Monday morning. It put the car tyre check after we'd already driven to two football matches. And the missing leotard situation — which genuinely needed sorting before Thursday gymnastics — was sitting quietly near the bottom of the list.</p>
+
+    <div class="callout">
+      <div class="callout-label">The honest take</div>
+      <p>A basic prompt gets a basic result. It did the job, but it didn't know anything about my life — so it made sensible guesses that didn't quite fit reality. That's on the prompt, not the AI.</p>
+    </div>
+
+    <h2>The second prompt — giving it more to work with</h2>
+
+    <p>The upgrade wasn't complicated. Instead of just handing over the list, I gave it a role, some context about my week, and told it exactly what I wanted the output to look like.</p>
+
+    <div class="prompt-box">
+      <div class="prompt-box-label">Prompt 2 — The structured version</div>
+      <pre>Act as a productivity coach.
+Your task is to organise my messy to-do list
+into a realistic weekly schedule.
+
+Context:
+I'm a busy parent with work, family
+responsibilities, and house jobs. Some tasks
+are more urgent than others and I don't want
+any single day to feel overloaded.
+
+Requirements:
+- Group similar tasks together where possible
+- Prioritise the most important and urgent
+  tasks earlier in the week
+- Spread tasks across 7 days realistically
+- Keep each day achievable for a normal
+  busy person
+
+Format the response as:
+- A short summary of your approach
+- A weekly schedule, Monday to Sunday,
+  with bullet points for each day
+
+Ask me any clarifying questions you have
+before you start if anything is missing
+or ambiguous.</pre>
+    </div>
+
+    <p>The difference was noticeable. It started by explaining its approach — treating Monday and Tuesday as the "engine room" of the week, grouping tasks by location and momentum. It thought about whether things needed doing before or after other things. It even reminded me to check the Sunday match locations, which wasn't on my list at all.</p>
+
+    <p>It still made a couple of calls I'd change manually — washing the football kit on Monday night when Sunday evening after the match makes more sense. But overall it was closer to something I'd actually use.</p>
+
+    <p>One thing worth noting: it asked a clarifying question, but at the end rather than the beginning. If I'd prompted it to ask questions <em>before</em> building the schedule, it probably would have produced an even better result. That's a prompt tweak for next time.</p>
+
+    <h2>Would I actually follow it?</h2>
+
+    <p>Honestly — yes and no. There are parts of it I'd use as-is. The rough shape of the week, the grouping of tasks, the reminder about things I'd have forgotten. That bit is genuinely useful.</p>
+
+    <p>But I'd still need to tweak it. There are things AI can't know without being told — when I'm at work, which errands only work on certain days, what's actually realistic for a Tuesday evening when everyone's tired. The more you give it, the better it gets. That's the pattern that runs through everything we're doing here.</p>
+
+    <p>The other thing worth saying: once you've done this a few times and you've got a prompt that works for your life, it gets very quick. Sunday evening with a decent prompt and a bit of context? This could realistically save you 20 minutes a week. That adds up.</p>
+
+    <!-- SCORECARD -->
+    <div class="scorecard">
+      <div class="scorecard-header">
+        <h3>Experiment Scorecard — Ep. 01</h3>
+        <div class="scorecard-total">15 / 20</div>
+      </div>
+      <div class="scorecard-row">
+        <div>
+          <div class="score-label">Ease of use</div>
+          <div class="score-note">Open a page and start typing. It doesn't get easier.</div>
+        </div>
+        <div style="text-align:right">
+          <div class="score-value">5 <span>/ 5</span></div>
+          <div class="score-dots">
+            <div class="score-dot filled-green"></div>
+            <div class="score-dot filled-green"></div>
+            <div class="score-dot filled-green"></div>
+            <div class="score-dot filled-green"></div>
+            <div class="score-dot filled-green"></div>
+          </div>
+        </div>
+      </div>
+      <div class="scorecard-row">
+        <div>
+          <div class="score-label">Accuracy</div>
+          <div class="score-note">Got most of it right, but a few calls that didn't fit real life.</div>
+        </div>
+        <div style="text-align:right">
+          <div class="score-value">3 <span>/ 5</span></div>
+          <div class="score-dots">
+            <div class="score-dot filled"></div>
+            <div class="score-dot filled"></div>
+            <div class="score-dot filled"></div>
+            <div class="score-dot"></div>
+            <div class="score-dot"></div>
+          </div>
+        </div>
+      </div>
+      <div class="scorecard-row">
+        <div>
+          <div class="score-label">Time saved</div>
+          <div class="score-note">Slower this time due to the video — quicker in real life use.</div>
+        </div>
+        <div style="text-align:right">
+          <div class="score-value">3 <span>/ 5</span></div>
+          <div class="score-dots">
+            <div class="score-dot filled"></div>
+            <div class="score-dot filled"></div>
+            <div class="score-dot filled"></div>
+            <div class="score-dot"></div>
+            <div class="score-dot"></div>
+          </div>
+        </div>
+      </div>
+      <div class="scorecard-row">
+        <div>
+          <div class="score-label">Would I use it again?</div>
+          <div class="score-note">Yes — with a better prompt, the results get noticeably better.</div>
+        </div>
+        <div style="text-align:right">
+          <div class="score-value">4 <span>/ 5</span></div>
+          <div class="score-dots">
+            <div class="score-dot filled"></div>
+            <div class="score-dot filled"></div>
+            <div class="score-dot filled"></div>
+            <div class="score-dot filled"></div>
+            <div class="score-dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>The prompt tip from this episode</h2>
+
+    <div class="takeaway">
+      <div class="takeaway-label">Prompt Tip #1</div>
+      <h3>Give AI a role before you give it a task</h3>
+      <p>Instead of "organise my list," try "Act as a productivity coach and organise my list." It sounds like a small change. The difference in output quality is genuinely surprising. Context and role change everything about how the response is shaped.</p>
+    </div>
+
+    <p>The full prompt from this episode is below — copy it, adapt it to your own life, and try it this Sunday. If something interesting comes back, let us know.</p>
+
+    <h2>What's next</h2>
+
+    <p>Episode 2 takes things further. Instead of a to-do list, I handed AI my entire week — and asked it to find where I'd accidentally double-booked myself. That one gets interesting.</p>
+
+    <p>And if you want to know how this site was built, or how a two-minute meal planning experiment ended up becoming a live web app — that's all being documented here as we go. That's what WAIDN is.</p>
+
+    <div class="article-nav">
+      <a href="index.html" class="back-link">Back to home</a>
+      <a href="index.html#articles" class="next-link">All articles</a>
+    </div>
+
+  </article>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <div class="footer-logo">WHAT <span>AI</span> DID NEXT</div>
+        <div class="footer-tagline">Testing AI in the Real World</div>
+      </div>
+      <ul class="footer-links">
+        <li><a href="index.html#articles">Articles</a></li>
+        <li><a href="index.html#lab">The Lab</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="https://www.youtube.com/@WhatAIDidNext" target="_blank" rel="noopener">YouTube</a></li>
+        <li><a href="https://x.com/WhatAIdidNextHQ" target="_blank" rel="noopener">X / Twitter</a></li>
+      </ul>
+      <div class="footer-copy">
+        © 2026 What AI Did Next · whatAIdidnext.com · Built with AI. Documented honestly.
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
